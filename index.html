@@ -1,1 +1,106 @@
-<\!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ヤクザが経営するカフェ管理ゲーム</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}h1{font-size:2.5rem;margin-bottom:.5rem}.sub{color:#94a3b8;margin-bottom:2rem}.badge{display:inline-block;padding:.4rem 1rem;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);border-radius:999px;color:#38bdf8;font-size:.85rem;margin-bottom:1.5rem}.desc{max-width:400px;color:#94a3b8;line-height:1.8}.wip{margin-top:2rem;padding:1rem 2rem;background:rgba(255,255,255,.05);border-radius:8px;font-size:.85rem;color:#64748b}</style></head><body><div style="font-size:4rem;margin-bottom:1rem">🚧</div><h1>☕ ヤクザカフェ ヤクザが経営するカフェ管理ゲーム</h1><p class="sub">yakuza-cafe</p><div class="badge">開発中</div><p class="desc">このアプリは現在開発中です。もうすぐ遊べるようになります！</p><div class="wip">🛠 Under Construction — Coming Soon</div></body></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ヤクザカフェ</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(135deg,#0a0a0a,#1a1a2e,#0a0a0a);color:#e2e8f0;min-height:100vh;padding:1rem}
+.container{max-width:500px;margin:0 auto}
+h1{text-align:center;font-size:1.6rem;margin:.5rem 0;color:#e2b04a;text-shadow:0 2px 8px rgba(226,176,74,.3)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.5rem 0}
+.stat-card{background:rgba(255,255,255,.05);border-radius:10px;padding:.5rem;text-align:center;border:1px solid rgba(255,255,255,.08)}
+.stat-card .val{font-size:1.3rem;font-weight:bold;color:#e2b04a}
+.stat-card .label{font-size:.65rem;color:#94a3b8}
+.scene{background:rgba(255,255,255,.05);border-radius:16px;padding:1.2rem;margin:.8rem 0;border:1px solid rgba(255,255,255,.08);animation:fadeIn .4s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.scene-title{font-size:.9rem;font-weight:bold;color:#e2b04a;margin-bottom:.5rem}
+.scene-text{font-size:.85rem;line-height:1.6;color:#cbd5e1;margin-bottom:.8rem}
+.dialogue{background:rgba(226,176,74,.08);border-left:3px solid #e2b04a;padding:.5rem .8rem;margin:.5rem 0;border-radius:0 8px 8px 0;font-size:.85rem}
+.speaker{color:#e2b04a;font-weight:bold;font-size:.75rem;margin-bottom:.2rem}
+.actions{display:flex;flex-direction:column;gap:.4rem}
+.action-btn{background:rgba(255,255,255,.06);border:1px solid rgba(226,176,74,.15);color:#e2e8f0;padding:.6rem 1rem;border-radius:10px;cursor:pointer;font-size:.85rem;text-align:left;transition:all .2s}
+.action-btn:hover{background:rgba(226,176,74,.1);transform:translateX(4px);border-color:rgba(226,176,74,.3)}
+.action-btn:active{transform:scale(.97)}
+.staff-list{display:flex;gap:.5rem;overflow-x:auto;padding:.5rem 0;margin:.5rem 0}
+.staff{background:rgba(255,255,255,.05);border-radius:12px;padding:.5rem .8rem;min-width:100px;text-align:center;border:1px solid rgba(255,255,255,.08);font-size:.8rem;flex-shrink:0}
+.staff .emoji{font-size:1.5rem}
+.staff .name{font-weight:bold;color:#e2b04a;font-size:.75rem;margin:.2rem 0}
+.staff .skill{color:#94a3b8;font-size:.65rem}
+.day-header{text-align:center;background:linear-gradient(90deg,transparent,rgba(226,176,74,.1),transparent);padding:.4rem;font-size:.8rem;color:#e2b04a;margin:.5rem 0}
+.result{text-align:center;padding:1rem;font-size:1rem}
+.result .big{font-size:2rem;margin-bottom:.5rem}
+.btn{background:linear-gradient(135deg,#8b6914,#e2b04a);border:none;color:#0a0a0a;padding:.5rem 1.5rem;border-radius:10px;cursor:pointer;font-weight:bold;font-size:.85rem;transition:all .2s;margin-top:.5rem}
+.btn:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(226,176,74,.3)}
+.review{background:rgba(255,255,255,.03);border-radius:8px;padding:.4rem .6rem;margin:.3rem 0;font-size:.75rem;color:#94a3b8;border-left:2px solid}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>ヤクザカフェ</h1>
+<div class="stats">
+  <div class="stat-card"><div class="val" id="money">10000</div><div class="label">売上 (円)</div></div>
+  <div class="stat-card"><div class="val" id="rep">50</div><div class="label">評判</div></div>
+  <div class="stat-card"><div class="val" id="day">1日目</div><div class="label">営業日</div></div>
+</div>
+<div class="day-header" id="dayHeader">第1日 - 開店準備</div>
+<div class="staff-list" id="staffList"></div>
+<div id="scene"></div>
+</div>
+<script>
+const STAFF=[
+  {name:'龍二',emoji:'😎',role:'バリスタ',skill:'ラテアート(指の刺青で)',trait:'元組長'},
+  {name:'健太',emoji:'🤵',role:'接客係',skill:'90度お辞儀',trait:'元幹部'},
+  {name:'美咲',emoji:'👩',role:'パティシエ',skill:'繊細な和菓子',trait:'元姐さん'},
+  {name:'鉄平',emoji:'💪',role:'用心棒/掃除',skill:'床がピカピカ',trait:'元鉄砲玉'}
+];
+let state={money:10000,rep:50,day:1,phase:0};
+const EVENTS=[
+  {title:'常連のおばあちゃんが来店',text:'穏やかなおばあちゃんが来店。しかし龍二の顔を見て固まっている…',
+   speaker:'龍二',dialogue:'いらっしゃいませ、おばあさま。本日のおすすめは手作り抹茶ラテでございます。',
+   choices:[
+    {text:'🍵 龍二に丁寧に対応させる',money:800,rep:5,result:'おばあちゃん「こんな丁寧なカフェ初めて！毎日来るわ！」'},
+    {text:'💪 鉄平にエスコートさせる',money:500,rep:2,result:'鉄平が椅子を引いたら椅子が壊れた。でもおばあちゃんは大笑い。'},
+    {text:'🎁 特別サービスで和菓子を出す',money:1200,rep:8,result:'美咲の和菓子に感動！「孫を連れてくるわ！」'}]},
+  {title:'カップルが喧嘩を始めた',text:'若いカップルが店内で大声で喧嘩。他の客が迷惑そうにしている…',
+   speaker:'健太',dialogue:'親分…じゃなくてオーナー、あの二人どうしましょう？',
+   choices:[
+    {text:'🤵 健太に仲裁させる',money:600,rep:6,result:'健太の「男ってのはな…」という説教が響いた。カップル仲直り＆常連に。'},
+    {text:'☕ 無料コーヒーで落ち着かせる',money:300,rep:3,result:'コーヒーの香りで少し落ち着いた。でも赤字…'},
+    {text:'😎 龍二の睨みで黙らせる',money:500,rep:-3,result:'一瞬で静かに。でも「怖い店」の噂が…'}]},
+  {title:'食べログの有名レビュアーが来店',text:'フォロワー10万人の食べログレビュアーが偵察に来ている！',
+   speaker:'美咲',dialogue:'あの人、有名な人よ。ここは私の特製スイーツで勝負するわ。',
+   choices:[
+    {text:'🍰 美咲の特製パフェで勝負',money:1500,rep:10,result:'★★★★★「元ヤクザが作る繊細な和洋折衷パフェ、唯一無二！」'},
+    {text:'😎 全員で最高のおもてなし',money:1000,rep:7,result:'★★★★「サービスは最高。少し威圧感があるが個性的」'},
+    {text:'🙈 普通に対応する',money:400,rep:2,result:'★★★「コーヒーは美味しい。スタッフが怖い。」'}]},
+  {title:'近所のヤンキーが絡んできた',text:'ガラの悪い若者3人が店の前でたむろしている。客が入れない！',
+   speaker:'鉄平',dialogue:'オーナー、俺に任せてください。昔のやり方で…じゃなくて、話し合いで。',
+   choices:[
+    {text:'💪 鉄平に「お話」させる',money:800,rep:5,result:'鉄平「お兄さんたち、うちでバイトしない？」まさかの採用。'},
+    {text:'☕ コーヒーを差し入れる',money:600,rep:8,result:'「このカフェ…マジでいい店じゃん」ヤンキーが常連に。'},
+    {text:'📞 警察を呼ぶ',money:200,rep:-2,result:'解決したけど、元ヤクザの店に警察…複雑な空気に。'}]},
+  {title:'テレビ局が取材に来た！',text:'「更生したヤクザのカフェ」として取材依頼が！これはチャンス？',
+   speaker:'龍二',dialogue:'…カメラの前で話すのか。緊張するな。',
+   choices:[
+    {text:'📺 堂々と取材を受ける',money:2000,rep:12,result:'感動的な特集に！「人はやり直せる」と全国に反響。'},
+    {text:'🙅 取材を断る',money:0,rep:0,result:'静かな日常を守った。それもまた一つの選択。'},
+    {text:'📺 スタッフ全員で出演',money:1800,rep:8,result:'鉄平がカメラにビビって食器を割ったが、愛されキャラに。'}]},
+  {title:'隣の店から苦情が来た',text:'「コーヒーの匂いが強い」と隣の花屋さんから苦情…',
+   speaker:'美咲',dialogue:'あら、お花とコーヒーの香りって合うと思うんだけど…',
+   choices:[
+    {text:'🌸 コラボメニューを提案',money:1200,rep:10,result:'「花カフェラテ」が大ヒット！花屋さんも売上アップで感謝。'},
+    {text:'🙇 謝罪して換気を改善',money:400,rep:3,result:'誠実な対応に花屋さんも納得。関係は良好に。'},
+    {text:'😤 健太に交渉させる',money:600,rep:-1,result:'健太の迫力に花屋さんが震えてしまった…反省。'}]}
+];
+function renderStaff(){document.getElementById('staffList').innerHTML=STAFF.map(s=>`<div class="staff"><div class="emoji">${s.emoji}</div><div class="name">${s.name}</div><div class="skill">${s.role}</div></div>`).join('')}
+function updateStats(){document.getElementById('money').textContent=state.money.toLocaleString();document.getElementById('rep').textContent=Math.max(0,Math.min(100,state.rep));document.getElementById('day').textContent=state.day+'日目';document.getElementById('dayHeader').textContent=`第${state.day}日 - ${state.day<=2?'開店初期':state.rep>=70?'繁盛中':'頑張り中'}`}
+function showEvent(){const ev=EVENTS[Math.floor(Math.random()*EVENTS.length)];const sc=document.getElementById('scene');sc.innerHTML=`<div class="scene"><div class="scene-title">${ev.title}</div><div class="scene-text">${ev.text}</div><div class="dialogue"><div class="speaker">${ev.speaker}</div>${ev.dialogue}</div><div class="actions">${ev.choices.map((c,i)=>`<button class="action-btn" onclick='pick(${JSON.stringify(c).replace(/'/g,"\\'")})'>${c.text}</button>`).join('')}</div></div>`}
+function pick(c){state.money+=c.money;state.rep=Math.max(0,Math.min(100,state.rep+c.rep));const color=c.rep>=0?'#22c55e':'#ef4444';const sc=document.getElementById('scene');sc.innerHTML=`<div class="scene"><div class="result"><div class="big">${c.rep>=5?'🎉':c.rep>=0?'👍':'😰'}</div><div style="margin-bottom:.5rem">${c.result}</div><div class="review" style="border-color:${color}">売上 +${c.money}円 / 評判 ${c.rep>=0?'+':''}${c.rep}</div>${state.rep<=0?'<div style="color:#ef4444;margin-top:.5rem">評判が0に...閉店です...</div><button class="btn" onclick="resetGame()">もう一度挑戦</button>':state.day>=10?'<div style="color:#e2b04a;margin-top:.5rem">10日間の営業完了！</div><div style="font-size:.85rem;margin:.5rem 0">最終売上: '+state.money.toLocaleString()+'円<br>最終評判: '+state.rep+'</div><button class="btn" onclick="resetGame()">新規開店</button>':'<button class="btn" onclick="nextDay()">次の日へ</button>'}</div></div>`;updateStats()}
+function nextDay(){state.day++;updateStats();showEvent()}
+function resetGame(){state={money:10000,rep:50,day:1,phase:0};updateStats();showEvent()}
+renderStaff();updateStats();showEvent();
+</script>
+</body>
+</html>
